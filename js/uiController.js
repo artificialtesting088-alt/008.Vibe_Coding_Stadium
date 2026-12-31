@@ -67,7 +67,7 @@ export class UIController {
             <span class="hud-block__divider" aria-hidden="true"></span>
             <div class="hud-block__copy">
               <span class="hud-block__title">${hoveredSection.zoneShort}, ${hoveredSection.tierShort}</span>
-              <span class="hud-block__meta">${hoveredSection.displaySeatCount} seats from $${hoveredSection.minPrice}</span>
+              <span class="hud-block__meta">${hoveredSection.displaySeatCount} seats from €${hoveredSection.minPrice}</span>
             </div>
           </div>
         `;
@@ -75,7 +75,7 @@ export class UIController {
         this.hudBottom.innerHTML = `
           <div class="hud-idle">
             <p class="hud-idle__title">CHOOSE A SECTION</p>
-            <p class="hud-idle__sub">Lower Tier from $51, Club Level from $190, Upper Tier from $32</p>
+            <p class="hud-idle__sub">Lower Bowl from €85, VIP Club from €240, Upper Tier from €55</p>
           </div>
         `;
       }
@@ -89,7 +89,7 @@ export class UIController {
           <span class="hud-block__divider" aria-hidden="true"></span>
           <div class="hud-block__copy">
             <span class="hud-block__title">${activeSection.zoneShort}, ${activeSection.tierShort}</span>
-            <span class="hud-block__meta">${activeSection.displaySeatCount} seats from $${activeSection.minPrice}. ${activeSection.perk}</span>
+            <span class="hud-block__meta">${activeSection.displaySeatCount} seats from €${activeSection.minPrice}. ${activeSection.perk}</span>
           </div>
           <span class="hud-picker-cue">
             <span class="hud-picker-dot" aria-hidden="true"></span>
@@ -116,7 +116,7 @@ export class UIController {
           <span class="hud-drag-cue ${cueHiddenClass}">Drag to look around</span>
           <button id="buy-seat-btn" type="button" class="cta-pill ${isHeld ? "is-held" : ""}" aria-pressed="${isHeld}">
             <span>${btnText}</span>
-            <span class="cta-pill__price">$${selectedSeat.price}</span>
+            <span class="cta-pill__price">€${selectedSeat.price}</span>
           </button>
         </div>
       `;
@@ -160,7 +160,7 @@ export class UIController {
       this.tooltip.innerHTML = `
         <div class="tooltip-block-num">${section.id}</div>
         <div class="tooltip-block-zone">${section.zoneShort}, ${section.tierShort}</div>
-        <div class="tooltip-block-meta">${section.displaySeatCount} seats from $${section.minPrice}</div>
+        <div class="tooltip-block-meta">${section.displaySeatCount} seats from €${section.minPrice}</div>
       `;
     }
     this.tooltip.hidden = false;
@@ -173,7 +173,7 @@ export class UIController {
       this._currentTooltipKey = key;
       this.tooltip.innerHTML = `
         <div class="tooltip-seat-label">ROW ${seat.row}, SEAT ${seat.seat}</div>
-        <div class="tooltip-seat-price">$${seat.price}</div>
+        <div class="tooltip-seat-price">€${seat.price}</div>
       `;
     }
     this.tooltip.hidden = false;
