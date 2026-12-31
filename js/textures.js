@@ -1,14 +1,16 @@
 /**
- * Norden Ice Hall — Procedural Canvas Textures
- * - Frosted ice hockey rink with crisp regulation markings
- * - Dual LED ribbon marquee banners (scrolling left-to-right)
- * - Nocturnal plum-taupe concrete plaza + ring road texture
- * - Soft radial glow sprite for overhead floodlights & plaza lamps
+ * Estadio Santiago Bernabéu — Procedural Canvas Textures
+ * - Regulation FIFA mowed-stripe emerald grass football pitch
+ * - Dual LED ribbon marquee banners (Real Madrid El Clásico, seamless integer wrap)
+ * - 360° suspended Halo LED scoreboard texture
+ * - Pitch-side perimeter LED advertising board texture
+ * - Nocturnal Madrid Paseo de la Castellana granite plaza & perimeter avenues
+ * - Soft radial glow sprite for overhead floodlights
  */
 
 import * as THREE from "three";
 
-export function createIceRinkTexture() {
+export function createFootballPitchTexture() {
   const width = 2048;
   const height = 1024;
   const canvas = document.createElement("canvas");
@@ -16,172 +18,142 @@ export function createIceRinkTexture() {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
 
-  // Map rink coordinates: total width 59 (-29.5..29.5), total depth 28 (-14..14)
-  const toX = (mx) => ((mx + 29.5) / 59) * width;
-  const toY = (mz) => ((mz + 14) / 28) * height;
-  const toScale = (m) => (m / 59) * width;
+  // Map bowl floor coordinates: X in [-33, +33] (66), Z in [-21, +21] (42)
+  const floorHalfX = 33.0;
+  const floorHalfZ = 21.0;
+  const toX = (mx) => ((mx + floorHalfX) / (floorHalfX * 2)) * width;
+  const toY = (mz) => ((mz + floorHalfZ) / (floorHalfZ * 2)) * height;
+  const sx = (m) => (m / (floorHalfX * 2)) * width;
+  const sy = (m) => (m / (floorHalfZ * 2)) * height;
 
-  // Base frosted ice gradient
-  const grad = ctx.createRadialGradient(width * 0.5, height * 0.5, 80, width * 0.5, height * 0.5, width * 0.62);
-  grad.addColorStop(0, "#f2f6fb");
-  grad.addColorStop(0.55, "#e6ecf4");
-  grad.addColorStop(1, "#d9e1ec");
-  ctx.fillStyle = grad;
+  // Surrounding deep emerald technical apron / track border
+  ctx.fillStyle = "#102e19";
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle skate-scuff streaks for realistic frosted ice feel
-  ctx.save();
-  for (let i = 0; i < 620; i++) {
+  // Regulation grass pitch bounds (58 x 37)
+  const fx = 29.0;
+  const fz = 18.5;
+  const px0 = toX(-fx);
+  const px1 = toX(fx);
+  const py0 = toY(-fz);
+  const py1 = toY(fz);
+  const pw = px1 - px0;
+  const ph = py1 - py0;
+
+  // Alternating mowed grass stripes (14 vertical bands across pitch length)
+  const stripeCount = 14;
+  const stripeW = pw / stripeCount;
+  for (let i = 0; i < stripeCount; i++) {
+    ctx.fillStyle = i % 2 === 0 ? "#1b5e2a" : "#227234";
+    ctx.fillRect(px0 + i * stripeW, py0, stripeW + 1, ph);
+  }
+
+  // Cross-mowed subtle sheen in middle bands for crisp stadium broadcast look
+  const crossStripe = 8;
+  const cH = ph / crossStripe;
+  for (let j = 0; j < crossStripe; j++) {
+    ctx.fillStyle = j % 2 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.03)";
+    ctx.fillRect(px0, py0 + j * cH, pw, cH);
+  }
+
+  // Subtle organic turf grain
+  for (let i = 0; i < 6500; i++) {
     const x = Math.random() * width;
     const y = Math.random() * height;
-    const len = 18 + Math.random() * 90;
-    const ang = (Math.random() - 0.5) * 0.6;
-    ctx.strokeStyle = `rgba(255,255,255,${0.14 + Math.random() * 0.22})`;
-    ctx.lineWidth = 0.8 + Math.random() * 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
-    ctx.stroke();
+    const light = Math.random() > 0.5;
+    ctx.fillStyle = light ? "rgba(180,255,190,0.035)" : "rgba(0,18,6,0.055)";
+    ctx.fillRect(x, y, 2, 2);
   }
-  ctx.restore();
 
-  // Subtle floodlight pools on ice surface
-  const pool = ctx.createRadialGradient(width * 0.5, height * 0.5, 40, width * 0.5, height * 0.5, height * 0.55);
-  pool.addColorStop(0, "rgba(255, 255, 255, 0.25)");
-  pool.addColorStop(1, "rgba(255, 255, 255, 0)");
-  ctx.fillStyle = pool;
+  // Subtle stadium floodlight falloff toward outer apron corners
+  const vignette = ctx.createRadialGradient(width * 0.5, height * 0.5, width * 0.14, width * 0.5, height * 0.5, width * 0.56);
+  vignette.addColorStop(0, "rgba(255, 255, 240, 0.08)");
+  vignette.addColorStop(0.65, "rgba(0, 0, 0, 0)");
+  vignette.addColorStop(1, "rgba(0, 8, 4, 0.34)");
+  ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
 
-  const RED = "#c93338";
-  const BLUE = "#2e5ca8";
-  const CREASE = "#8cc3df";
+  // Subtle dark track border strip between apron and seats
+  ctx.strokeStyle = "#192638";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(px0 - 24, py0 - 20, pw + 48, ph + 40);
 
-  // Goal creases (cyan D-shape)
-  const drawCrease = (gx, dir) => {
-    const cx = toX(gx);
-    const cy = toY(0);
-    const r = toScale(1.85);
-    ctx.fillStyle = "rgba(140, 195, 223, 0.68)";
+  // Crisp white FIFA regulation lines
+  const LINE = "#f2f7f3";
+  ctx.strokeStyle = LINE;
+  ctx.fillStyle = LINE;
+  ctx.lineWidth = 5;
+
+  // Outer pitch boundary
+  ctx.strokeRect(px0, py0, pw, ph);
+
+  // Halfway line
+  ctx.beginPath();
+  ctx.moveTo(toX(0), py0);
+  ctx.lineTo(toX(0), py1);
+  ctx.stroke();
+
+  // Center circle & center spot (keep true circle aspect using uniform meter scale)
+  const drawEllipseCircle = (cxM, czM, rM, start = 0, end = Math.PI * 2) => {
     ctx.beginPath();
-    ctx.arc(cx, cy, r, dir > 0 ? -Math.PI * 0.5 : Math.PI * 0.5, dir > 0 ? Math.PI * 0.5 : Math.PI * 1.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = RED;
-    ctx.lineWidth = 4;
+    ctx.ellipse(toX(cxM), toY(czM), sx(rM), sy(rM), 0, start, end);
     ctx.stroke();
   };
 
-  drawCrease(-25.5, 1);
-  drawCrease(25.5, -1);
-
-  // Red goal lines
-  ctx.strokeStyle = RED;
-  ctx.lineWidth = 5;
-  for (const gx of [-25.5, 25.5]) {
-    ctx.beginPath();
-    ctx.moveTo(toX(gx), toY(-13.8));
-    ctx.lineTo(toX(gx), toY(13.8));
-    ctx.stroke();
-  }
-
-  // Blue lines
-  ctx.fillStyle = BLUE;
-  const blueW = toScale(0.38);
-  for (const bx of [-8.8, 8.8]) {
-    ctx.fillRect(toX(bx) - blueW * 0.5, 0, blueW, height);
-  }
-
-  // Red center line (dashed hockey style)
-  ctx.fillStyle = RED;
-  const redW = toScale(0.38);
-  ctx.fillRect(toX(0) - redW * 0.5, 0, redW, height);
-  ctx.fillStyle = "#f2f6fb";
-  for (let i = 0; i < 16; i++) {
-    ctx.fillRect(toX(0) - redW * 0.16, (i + 0.25) * (height / 16), redW * 0.32, height / 34);
-  }
-
-  // Center faceoff circle + dot
-  ctx.strokeStyle = BLUE;
-  ctx.lineWidth = 5;
+  drawEllipseCircle(0, 0, 5.1);
   ctx.beginPath();
-  ctx.arc(toX(0), toY(0), toScale(4.5), 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = BLUE;
-  ctx.beginPath();
-  ctx.arc(toX(0), toY(0), toScale(0.45), 0, Math.PI * 2);
+  ctx.ellipse(toX(0), toY(0), sx(0.38), sy(0.38), 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Four end-zone red faceoff circles with hash marks and L-markings
-  const drawFaceoffCircle = (cxM, czM) => {
-    const cx = toX(cxM);
-    const cy = toY(czM);
-    const r = toScale(4.5);
+  // Penalty boxes (18-yard), 6-yard goal boxes, penalty spots, and D-arcs
+  const penDepth = 8.9;
+  const penHalfW = 10.6;
+  const goalDepth = 3.1;
+  const goalHalfW = 4.9;
+  const penSpotDist = 6.2;
 
-    ctx.strokeStyle = RED;
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
+  for (const side of [-1, 1]) {
+    const gx = side * fx;
+    const xPenInner = gx - side * penDepth;
+    const xGoalInner = gx - side * goalDepth;
 
-    // Inner dot
-    ctx.fillStyle = RED;
+    // 18-yard penalty area
+    ctx.strokeRect(
+      Math.min(toX(gx), toX(xPenInner)),
+      toY(-penHalfW),
+      Math.abs(toX(gx) - toX(xPenInner)),
+      toY(penHalfW) - toY(-penHalfW)
+    );
+
+    // 6-yard goal area
+    ctx.strokeRect(
+      Math.min(toX(gx), toX(xGoalInner)),
+      toY(-goalHalfW),
+      Math.abs(toX(gx) - toX(xGoalInner)),
+      toY(goalHalfW) - toY(-goalHalfW)
+    );
+
+    // Penalty spot
+    const spotX = gx - side * penSpotDist;
     ctx.beginPath();
-    ctx.arc(cx, cy, toScale(0.38), 0, Math.PI * 2);
+    ctx.ellipse(toX(spotX), toY(0), sx(0.28), sy(0.28), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Exterior hash marks
-    const hashLen = toScale(0.65);
-    const hashOff = toScale(0.9);
-    ctx.lineWidth = 4;
-    for (const sx of [-1, 1]) {
-      for (const sy of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(cx + sx * hashOff, cy + sy * r);
-        ctx.lineTo(cx + sx * hashOff, cy + sy * (r + hashLen));
-        ctx.stroke();
-      }
-    }
-
-    // Interior L-markings
-    const lx = toScale(0.65);
-    const ly = toScale(0.45);
-    const lSpan = toScale(1.1);
-    const lTall = toScale(0.75);
-    ctx.lineWidth = 4;
-    for (const sx of [-1, 1]) {
-      for (const sy of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(cx + sx * (lx + lSpan), cy + sy * ly);
-        ctx.lineTo(cx + sx * lx, cy + sy * ly);
-        ctx.lineTo(cx + sx * lx, cy + sy * (ly + lTall));
-        ctx.stroke();
-      }
-    }
-  };
-
-  for (const fx of [-19.5, 19.5]) {
-    for (const fz of [-7.0, 7.0]) {
-      drawFaceoffCircle(fx, fz);
+    // Penalty arc (D-shape outside 18-yard box)
+    const arcSpan = 0.62;
+    if (side < 0) {
+      drawEllipseCircle(spotX, 0, 4.9, -arcSpan, arcSpan);
+    } else {
+      drawEllipseCircle(spotX, 0, 4.9, Math.PI - arcSpan, Math.PI + arcSpan);
     }
   }
 
-  // Neutral zone faceoff dots
-  ctx.fillStyle = RED;
-  for (const nx of [-7.0, 7.0]) {
-    for (const nz of [-7.0, 7.0]) {
-      ctx.beginPath();
-      ctx.arc(toX(nx), toY(nz), toScale(0.34), 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Subtle referee crease arc at bottom edge (South side)
-  ctx.strokeStyle = RED;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(toX(0), toY(14), toScale(2.8), Math.PI, Math.PI * 2);
-  ctx.stroke();
+  // Four corner arcs
+  const cR = 0.9;
+  drawEllipseCircle(-fx, -fz, cR, 0, Math.PI * 0.5);
+  drawEllipseCircle(fx, -fz, cR, Math.PI * 0.5, Math.PI);
+  drawEllipseCircle(fx, fz, cR, Math.PI, Math.PI * 1.5);
+  drawEllipseCircle(-fx, fz, cR, Math.PI * 1.5, Math.PI * 2);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -190,10 +162,12 @@ export function createIceRinkTexture() {
 }
 
 export function createRibbonTexture({
-  textColor = "#fff6de",
-  glowColor = "rgba(255, 224, 150, 0.5)",
-  accentStrip = "#e0c892",
-  bgColor = "#0a0809",
+  textColor = "#f7f9fc",
+  glowColor = "rgba(180, 215, 255, 0.52)",
+  accentStrip = "#d6e0f0",
+  bgColor = "#081226",
+  phrase = "REAL MADRID CF     •     ESTADIO SANTIAGO BERNABÉU     •     EL CLÁSICO     •     SUNDAY 21:00     •     HALA MADRID     •     ",
+  repeat = 3,
 } = {}) {
   const width = 2048;
   const height = 128;
@@ -206,7 +180,7 @@ export function createRibbonTexture({
   ctx.fillRect(0, 0, width, height);
 
   // Subtle horizontal LED scanline texture
-  ctx.fillStyle = "rgba(255,255,255,0.03)";
+  ctx.fillStyle = "rgba(255,255,255,0.035)";
   for (let y = 0; y < height; y += 6) {
     ctx.fillRect(0, y, width, 1);
   }
@@ -214,19 +188,16 @@ export function createRibbonTexture({
   // Top & bottom architectural trim strips
   ctx.fillStyle = accentStrip;
   ctx.fillRect(0, 0, width, 5);
-  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.fillStyle = "rgba(255,255,255,0.1)";
   ctx.fillRect(0, height - 3, width, 3);
 
-  const phrase = "NORDEN WOLVES     •     LEAGUE NIGHT     •     TONIGHT 19:45     •     WELCOME CALDER BAY     •     GAME DAY 27     •     ";
-
-  ctx.font = "700 58px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+  ctx.font = "700 54px 'Barlow Condensed', 'Arial Narrow', sans-serif";
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillStyle = textColor;
   ctx.shadowColor = glowColor;
   ctx.shadowBlur = 10;
 
-  // Measure carefully and add trailing gap so wrapping from UV 1 -> 0 is 100% seamless
   const measured = ctx.measureText(phrase).width;
   const scaleX = width / measured;
 
@@ -239,8 +210,53 @@ export function createRibbonTexture({
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
-  // Exact integer repeat ensures zero seam overlap where perimeter u=1 meets u=0
-  texture.repeat.set(3, 1);
+  // Exact integer repeat ensures zero wrap-seam overlap where perimeter u=1 meets u=0
+  texture.repeat.set(repeat, 1);
+  texture.anisotropy = 8;
+  return texture;
+}
+
+export function createHaloScoreboardTexture() {
+  const width = 2048;
+  const height = 192;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  // Royal midnight blue halo backdrop with subtle gradient band
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, "#0b1a3d");
+  bg.addColorStop(0.5, "#071128");
+  bg.addColorStop(1, "#0b1a3d");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  // Gold championship edge bars
+  ctx.fillStyle = "#e6c56e";
+  ctx.fillRect(0, 0, width, 8);
+  ctx.fillRect(0, height - 8, width, 8);
+
+  const phrase = "REAL MADRID   2  -  0   FC BARCELONA     •     ESTADIO SANTIAGO BERNABÉU     •     EL CLÁSICO     •     HALA MADRID     •     ";
+  ctx.font = "800 76px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(230, 197, 110, 0.55)";
+  ctx.shadowBlur = 14;
+
+  const measured = ctx.measureText(phrase).width;
+  const scaleX = width / measured;
+  ctx.save();
+  ctx.scale(scaleX, 1);
+  ctx.fillText(phrase, 0, height * 0.53);
+  ctx.restore();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.repeat.set(4, 1);
   texture.anisotropy = 8;
   return texture;
 }
@@ -255,84 +271,93 @@ export function createPlazaTexture() {
   const cx = size * 0.5;
   const cy = size * 0.5;
 
-  // Deep obsidian void beyond perimeter
-  ctx.fillStyle = "#0a0608";
+  // Midnight Madrid obsidian backdrop
+  ctx.fillStyle = "#060911";
   ctx.fillRect(0, 0, size, size);
 
-  // Illuminated plum-taupe concrete plaza apron
-  const plazaGrad = ctx.createRadialGradient(cx, cy, size * 0.14, cx, cy, size * 0.41);
-  plazaGrad.addColorStop(0, "#68444f");
-  plazaGrad.addColorStop(0.54, "#51353e");
-  plazaGrad.addColorStop(0.84, "#301f26");
-  plazaGrad.addColorStop(1, "rgba(10,6,8,0)");
+  // Sleek dark slate-granite urban plaza surrounding the Bernabéu
+  const plazaGrad = ctx.createRadialGradient(cx, cy, size * 0.16, cx, cy, size * 0.44);
+  plazaGrad.addColorStop(0, "#3a4457");
+  plazaGrad.addColorStop(0.55, "#283040");
+  plazaGrad.addColorStop(0.84, "#161b26");
+  plazaGrad.addColorStop(1, "rgba(6,9,17,0)");
   ctx.fillStyle = plazaGrad;
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 0.44, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.46, 0, Math.PI * 2);
   ctx.fill();
 
-  // Concrete aggregate speckle
+  // Subtle architectural stone paving radial rings
+  ctx.strokeStyle = "rgba(190, 208, 232, 0.08)";
+  ctx.lineWidth = 1.5;
+  for (const rFrac of [0.24, 0.275, 0.305]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * rFrac, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Granite micro-texture speckle
   for (let i = 0; i < 4800; i++) {
     const a = Math.random() * Math.PI * 2;
-    const r = (0.14 + Math.random() * 0.25) * size;
+    const r = (0.16 + Math.random() * 0.26) * size;
     const x = cx + Math.cos(a) * r;
     const y = cy + Math.sin(a) * r;
     const light = Math.random() > 0.5;
-    ctx.fillStyle = light ? "rgba(255,220,230,0.05)" : "rgba(0,0,0,0.09)";
+    ctx.fillStyle = light ? "rgba(210,225,250,0.04)" : "rgba(0,0,0,0.085)";
     ctx.fillRect(x, y, 2, 2);
   }
 
-  // Subtle concentric dark ring road
-  ctx.strokeStyle = "#171114";
-  ctx.lineWidth = 46;
+  // Paseo de la Castellana perimeter ring avenue
+  ctx.strokeStyle = "#10141d";
+  ctx.lineWidth = 48;
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 0.355, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.365, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Subtle edge curbs of ring road
-  ctx.strokeStyle = "rgba(235, 200, 175, 0.28)";
-  ctx.lineWidth = 2.2;
+  // Crisp metallic avenue curbs
+  ctx.strokeStyle = "rgba(220, 228, 240, 0.25)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 0.332, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.341, 0, Math.PI * 2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 0.378, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.389, 0, Math.PI * 2);
   ctx.stroke();
 
   // Dashed lane divider
   ctx.save();
-  ctx.strokeStyle = "rgba(255, 232, 200, 0.22)";
+  ctx.strokeStyle = "rgba(230, 197, 110, 0.24)";
   ctx.lineWidth = 2;
   ctx.setLineDash([12, 18]);
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 0.355, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.365, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 
-  // Soft radial light pools from plaza lampposts
-  const lampCount = 26;
+  // Warm golden plaza lamppost light pools
+  const lampCount = 28;
   for (let i = 0; i < lampCount; i++) {
     const a = (i / lampCount) * Math.PI * 2;
-    const r = size * 0.285;
+    const r = size * 0.295;
     const lx = cx + Math.cos(a) * r;
     const ly = cy + Math.sin(a) * r;
-    const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 28);
-    lg.addColorStop(0, "rgba(255, 234, 200, 0.58)");
-    lg.addColorStop(0.45, "rgba(224, 168, 172, 0.18)");
+    const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 26);
+    lg.addColorStop(0, "rgba(255, 226, 160, 0.52)");
+    lg.addColorStop(0.45, "rgba(210, 195, 165, 0.14)");
     lg.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(lx, ly, 28, 0, Math.PI * 2);
+    ctx.arc(lx, ly, 26, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Outer ambient road lamps
+  // Outer avenue streetlights
   for (let i = 0; i < 20; i++) {
     const a = (i / 20) * Math.PI * 2 + 0.12;
-    const r = size * 0.382;
+    const r = size * 0.398;
     const lx = cx + Math.cos(a) * r;
     const ly = cy + Math.sin(a) * r;
     const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 22);
-    lg.addColorStop(0, "rgba(255, 224, 178, 0.42)");
+    lg.addColorStop(0, "rgba(255, 232, 180, 0.42)");
     lg.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = lg;
     ctx.beginPath();
@@ -346,7 +371,7 @@ export function createPlazaTexture() {
   return texture;
 }
 
-export function createGlowSpriteTexture(innerColor = "rgba(255, 252, 240, 1)", outerColor = "rgba(255, 220, 175, 0)") {
+export function createGlowSpriteTexture(innerColor = "rgba(255, 252, 240, 1)", outerColor = "rgba(255, 225, 165, 0)") {
   const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
