@@ -50,7 +50,7 @@ async function init() {
   stageEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.25, 760);
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.25, 860);
 
   // Build data & 3D arena
   const arenaData = buildArenaData();
@@ -338,13 +338,15 @@ async function init() {
   });
 
   // Expose tiny read-only debug hook for testing/inspection without altering behavior
-  window.__nordenArena = {
+  const debugApi = {
     getState: () => ({ ...state, isTransitioning: camCtrl.isTransitioning }),
     goToAerial,
     goToSection,
     goToSeatPov,
     holdCurrentSeat: handleToggleHold,
   };
+  window.__bernabeuArena = debugApi;
+  window.__stadiumArena = debugApi;
 
   // ---------- Main Animation Loop ----------
   let lastTime = performance.now();
