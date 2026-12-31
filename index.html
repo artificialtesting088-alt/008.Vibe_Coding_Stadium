@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Norden Ice Hall — 3D Seat View Booking</title>
+  <meta name="description" content="Explore Norden Ice Hall in live 3D: hover any block for pricing, fly into the seating bowl, pick a free seat, dive into eye-level sightlines, and hold your seat.">
+  <meta name="theme-color" content="#0A0608">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Full-bleed 3D WebGL stage -->
+  <div id="webgl-stage" aria-label="Interactive 3D arena of Norden Ice Hall"></div>
+
+  <!-- Subtle edge scrims for crisp HUD legibility -->
+  <div class="edge-scrim edge-scrim--top" aria-hidden="true"></div>
+  <div class="edge-scrim edge-scrim--bottom" aria-hidden="true"></div>
+
+  <!-- Dive-in motion blur pulse overlay (Stage 2 -> Stage 3) -->
+  <div id="dive-blur" class="dive-blur" aria-hidden="true"></div>
+
+  <!-- Minimal edge-pinned floating HUD -->
+  <header class="hud-top">
+    <div class="hud-top__left">
+      <button id="back-btn" class="back-btn" type="button" hidden aria-label="Go back">
+        <span class="back-btn__arrow" aria-hidden="true">&larr;</span>
+        <span id="back-btn-label" class="back-btn__label">All Sections</span>
+      </button>
+    </div>
+
+    <div class="hud-top__center">
+      <h1 class="arena-wordmark">NORDEN ICE HALL</h1>
+    </div>
+
+    <div class="hud-top__right">
+      <p class="fixture-match">
+        <span>Norden Wolves</span>
+        <span class="fixture-vs">v</span>
+        <span>Calder Bay</span>
+      </p>
+      <p class="fixture-meta">Saturday 13 March 2027, 19:45, League Night</p>
+    </div>
+  </header>
+
+  <!-- Floating 3D-projected hover tooltip (aerial blocks & individual seats) -->
+  <div id="floating-tooltip" class="floating-tooltip" role="status" aria-live="polite" hidden></div>
+
+  <!-- Morphing bottom-right contextual HUD -->
+  <footer id="hud-bottom" class="hud-bottom" aria-live="polite"></footer>
+
+  <!-- WebGL fallback notice -->
+  <div id="webgl-fallback" class="webgl-fallback" hidden>
+    <div class="fallback-card">
+      <p class="fallback-kicker">WEBGL UNAVAILABLE</p>
+      <h2>3D Arena Could Not Be Loaded</h2>
+      <p>Please enable hardware acceleration or open Norden Ice Hall in a modern browser such as Chrome, Firefox, Edge, or Safari.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
