@@ -8,8 +8,8 @@
 
 import * as THREE from "three";
 
-const DEFAULT_AERIAL_POS = new THREE.Vector3(50, 128, 124);
-const DEFAULT_AERIAL_TARGET = new THREE.Vector3(0, 1.5, 0);
+const DEFAULT_AERIAL_POS = new THREE.Vector3(62, 148, 142);
+const DEFAULT_AERIAL_TARGET = new THREE.Vector3(0, 2, 0);
 
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -140,9 +140,9 @@ export class CameraController {
     const n = new THREE.Vector3(section.normal.x, 0, section.normal.z).normalize();
     const inward = n.clone().negate();
 
-    // Frame the block cleanly from inside the arena bowl
-    const dist = section.tierKey === "club" ? 18.2 : section.tierKey === "lower" ? 18.5 : 23.0;
-    const heightOffset = section.tierKey === "club" ? 2.8 : section.tierKey === "lower" ? 4.4 : 3.4;
+    // Frame the block cleanly from inside the stadium bowl
+    const dist = section.tierKey === "club" ? 19.6 : section.tierKey === "lower" ? 20.4 : 25.0;
+    const heightOffset = section.tierKey === "club" ? 3.0 : section.tierKey === "lower" ? 4.6 : 3.6;
 
     const target = new THREE.Vector3(section.center.x, section.center.y - 0.15, section.center.z);
     const endPos = target
@@ -181,9 +181,9 @@ export class CameraController {
 
     // Eye-level seated position slightly forward of backrest
     this.povOrigin.set(
-      seat.x + inwardX * 0.18,
-      seat.y + 1.24,
-      seat.z + inwardZ * 0.18
+      seat.x + inwardX * 0.2,
+      seat.y + 1.28,
+      seat.z + inwardZ * 0.2
     );
 
     // Look directly across the ice toward center ice (0, 0.6, 0) blended slightly with inward normal
@@ -251,7 +251,7 @@ export class CameraController {
   handleWheel(deltaY) {
     if (this.isTransitioning) return;
     if (this.mode === "aerial") {
-      this.targetSpherical.radius = clamp(this.targetSpherical.radius + deltaY * 0.095, 92, 265);
+      this.targetSpherical.radius = clamp(this.targetSpherical.radius + deltaY * 0.105, 105, 290);
     } else if (this.mode === "pov") {
       this.camera.fov = clamp(this.camera.fov + deltaY * 0.018, 44, 70);
       this.camera.updateProjectionMatrix();
